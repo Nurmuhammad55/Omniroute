@@ -48,3 +48,4 @@ module.exports = [
   { slug: "07-pink", name: "PINK", hex: "#f06595", hero: hero(HEART),
     items: [["Piggy", PIGGY], ["Flower", FLOWER], ["Ice cream", ICECREAM]] },
 ];
+module.exports.ART = { APPLE, STRAWBERRY, FIRETRUCK, BLUEBERRIES, FISH, CAR, BANANA, DUCK, STAR, LEAF, FROG, GREENGRAPES, ORANGE, CARROT, PUMPKIN, GRAPES, EGGPLANT, BUTTERFLY, HEART, PIGGY, FLOWER, ICECREAM };
