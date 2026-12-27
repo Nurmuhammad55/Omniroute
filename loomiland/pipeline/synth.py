@@ -97,8 +97,57 @@ def sparkle(p=1.0):
         s[o:o+len(b)] += b[: len(s) - o]
     return s
 
+def _harm(f, t, n=8):
+    ph = 2*np.pi*np.cumsum(f)/SR
+    return sum(np.sin(k*ph)/k for k in range(1, n+1))
+
+def moo(p=1.0):
+    t = tt(1.0)
+    f = (125 - 30*t) * p * (1 + 0.02*np.sin(2*np.pi*5*t))
+    s = _harm(f, t, 10)
+    k = 30; s = np.convolve(s, np.ones(k)/k, mode="same")
+    return s * np.minimum(1, t*6) * np.exp(-np.maximum(0, t-0.7)*10) * 3
+
+def woof(p=1.0):
+    out = np.zeros(int(SR*0.55))
+    for o in (0, 0.27):
+        t = tt(0.16)
+        f = (420 - 900*t) * p
+        b = _harm(f, t, 6) + 0.4*rng.standard_normal(len(t))
+        b = np.convolve(b, np.ones(6)/6, mode="same") * np.exp(-t*18) * np.minimum(1, t*300)
+        i = int(o*SR); out[i:i+len(b)] += b
+    return out * 1.6
+
+def meow(p=1.0):
+    t = tt(0.75)
+    f = (520 + 380*np.sin(np.pi*t/0.75)**1.5 - 120*t) * p
+    s = _harm(f, t, 5)
+    return s * np.sin(np.pi*t/0.75)**0.6 * 1.3
+
+def baa(p=1.0):
+    t = tt(0.8)
+    f = 300 * p * (1 + 0.06*np.sin(2*np.pi*9*t))
+    return _harm(f, t, 7) * np.minimum(1, t*10) * np.exp(-np.maximum(0, t-0.5)*8)
+
+def crack(p=1.0):
+    out = np.zeros(int(SR*0.3))
+    for o in (0, 0.07, 0.15):
+        t = tt(0.04); n = rng.standard_normal(len(t)); n = n - np.convolve(n, np.ones(3)/3, mode="same")
+        i = int(o*SR); out[i:i+len(n)] += n*np.exp(-t*120)*2
+    return out
+
+def bang(p=1.0):
+    t = tt(0.25); n = rng.standard_normal(len(t))
+    return (n*np.exp(-t*30) + np.sin(2*np.pi*90*t)*np.exp(-t*20)) * 1.2
+
+def splash(p=1.0):
+    t = tt(0.5); n = rng.standard_normal(len(t)); n = np.convolve(n, np.ones(3)/3, mode="same")
+    return n * np.exp(-t*8) * np.minimum(1, t*80) * 0.8
+
 FX = {"pop": (pop, 0.45), "boing": (boing, 0.5), "ding": (ding2, 0.35),
-      "whoosh": (whoosh, 0.25), "click": (click, 0.4), "sparkle": (sparkle, 0.25)}
+      "whoosh": (whoosh, 0.25), "click": (click, 0.4), "sparkle": (sparkle, 0.25),
+      "moo": (moo, 0.5), "woof": (woof, 0.45), "meow": (meow, 0.4), "baa": (baa, 0.4),
+      "crack": (crack, 0.4), "bang": (bang, 0.45), "splash": (splash, 0.4)}
 for t, kind, p in json.load(open(ev_path)):
     fn, g = FX[kind]
     add(fn(p), t, g)
