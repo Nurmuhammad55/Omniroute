@@ -7,6 +7,7 @@ import numpy as np
 
 SR = 44100
 out, ev_path, DUR = sys.argv[1], sys.argv[2], float(sys.argv[3])
+STYLE = sys.argv[4] if len(sys.argv) > 4 else ""
 N = int(SR * DUR)
 mix = np.zeros(N)
 rng = np.random.default_rng(3)
@@ -43,12 +44,29 @@ def hat(d=0.05):
     return n * np.exp(-t * 90)
 
 # ---------- music bed: 112 bpm, C G Am F ----------
-BPM = 112; beat = 60 / BPM
+if STYLE == "soft":
+    BPM = 76; beat = 60 / BPM
+    prog = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]  # Am F C G
+    for b in range(int(DUR / beat) + 1):
+        t0 = b * beat; ch = prog[(b // 4) % 4]
+        if b % 4 == 0:
+            pad = sum(np.sin(2*np.pi*midi(n)*tt(beat*4)) for n in ch) / 3
+            env_p = np.minimum(1, tt(beat*4)*3) * np.exp(-tt(beat*4)*0.6)
+            add(pad * env_p, t0, 0.10)
+            add(bass(midi(ch[0] - 12), beat*2), t0, 0.22)
+        for k, n in enumerate([ch[0]+12, ch[1]+12, ch[2]+12, ch[1]+12]):
+            add(bell(midi(n), 0.7), t0 + k*beat/4, 0.07)
+else:
+  pass
+if STYLE != "soft":
+  pass
+BPM0 = 112; beat0 = 60 / BPM0
 chords = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]]  # C G Am F
 melody = [72, 74, 76, 79, 76, 74, 72, None, 71, 74, 79, 77, 76, None, 74, 72,
           72, 76, 81, 79, 76, 74, 72, None, 77, 76, 74, 72, 74, None, 72, None]
+beat = beat0 if STYLE != "soft" else beat
 nbeats = int(DUR / beat) + 1
-for b in range(nbeats):
+for b in (range(nbeats) if STYLE != "soft" else []):
     t0 = b * beat
     ch = chords[(b // 4) % 4]
     if b % 2 == 0:
@@ -144,10 +162,29 @@ def splash(p=1.0):
     t = tt(0.5); n = rng.standard_normal(len(t)); n = np.convolve(n, np.ones(3)/3, mode="same")
     return n * np.exp(-t*8) * np.minimum(1, t*80) * 0.8
 
+def buzz(p=1.0):
+    t = tt(0.7)
+    f = 230 * p * (1 + 0.05*np.sin(2*np.pi*7*t))
+    s = _harm(f, t, 9) * (0.6 + 0.4*np.sin(2*np.pi*31*t))
+    return s * np.sin(np.pi*t/0.7) * 0.5
+
+def bonk(p=1.0):
+    t = tt(0.18); f = (520 - 1400*t) * p
+    return np.sin(2*np.pi*np.cumsum(f)/SR) * np.exp(-t*22)
+
+def ouch(p=1.0):
+    t = tt(0.5); f = (700 - 500*t) * p
+    return _harm(f, t, 4) * np.exp(-t*5) * 0.8
+
+def kiss(p=1.0):
+    t = tt(0.12); f = (900 + 2500*t) * p
+    return np.sin(2*np.pi*np.cumsum(f)/SR) * np.exp(-t*30)
+
 FX = {"pop": (pop, 0.45), "boing": (boing, 0.5), "ding": (ding2, 0.35),
       "whoosh": (whoosh, 0.25), "click": (click, 0.4), "sparkle": (sparkle, 0.25),
       "moo": (moo, 0.5), "woof": (woof, 0.45), "meow": (meow, 0.4), "baa": (baa, 0.4),
-      "crack": (crack, 0.4), "bang": (bang, 0.45), "splash": (splash, 0.4)}
+      "crack": (crack, 0.4), "bang": (bang, 0.45), "splash": (splash, 0.4),
+      "buzz": (buzz, 0.3), "bonk": (bonk, 0.45), "ouch": (ouch, 0.35), "kiss": (kiss, 0.4)}
 for t, kind, p in json.load(open(ev_path)):
     fn, g = FX[kind]
     add(fn(p), t, g)

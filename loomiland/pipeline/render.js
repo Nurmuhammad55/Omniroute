@@ -14,7 +14,7 @@ const fs = require('fs'); const path = require('path'); const { execSync } = req
     await p.screenshot({ path: path.join(fdir, String(i).padStart(5, '0') + '.jpg'), type: 'jpeg', quality: 92 });
   }
   await b.close();
-  execSync(`python3 ${__dirname}/synth.py ${dir}/audio.wav ${dir}/events.json ${dur}`, { stdio: 'inherit' });
+  execSync(`python3 ${__dirname}/synth.py ${dir}/audio.wav ${dir}/events.json ${dur} ${process.env.MUSIC || ""}`, { stdio: 'inherit' });
   execSync(`ffmpeg -y -loglevel error -framerate ${fps} -i ${fdir}/%05d.jpg -i ${dir}/audio.wav -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium -c:a aac -b:a 160k -shortest -movflags +faststart ${out}`);
   console.log('done', out, n, 'frames');
 })();

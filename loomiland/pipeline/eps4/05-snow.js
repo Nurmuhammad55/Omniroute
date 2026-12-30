@@ -1,0 +1,70 @@
+// Snowball attack! Finger = shield. It gets frozen; Lumi warms it with a scarf and cocoa.
+DUR = 23.5;
+const SX = 650;
+gsap.set("#lumi-wrap", { x: -170 }); POS.x = -170;
+overlay("snowtint", "background:linear-gradient(rgba(190,220,255,.25),rgba(255,255,255,.35))");
+el(`<svg class="abs" style="left:0;top:1100px" width="1080" height="820" viewBox="0 0 1080 820"><path d="M0 30 Q270 0 540 30 T1080 30 V820 H0Z" fill="#eef6ff"/><path d="M0 30 Q270 0 540 30 T1080 30" stroke="#c6dcf5" stroke-width="10" fill="none"/></svg>`);
+fall("❄️", 0, 23, 70, 40, 0, 1080, 1900, 4);
+const SC = `<path d="M0 40 H100 V60 H0Z" fill="#ff4d6d" stroke="#2a1f3d" stroke-width="4"/><path d="M10 40 V60 M30 40 V60 M50 40 V60 M70 40 V60 M90 40 V60" stroke="#fff" stroke-width="6"/>`;
+title("Snowball<br>attack! ⛄❄️", 3.8, 104);
+finger(0, 2.6);
+const snowman = actor("⛄", 880, 1000, 220);
+tl.set(snowman, { opacity: 1 }, 0);
+tl.fromTo(snowman, { rotation: -6 }, { rotation: 6, duration: 0.4, yoyo: true, repeat: 9, ease: "sine.inOut", immediateRender: false }, 0);
+walk(0, 230, 1.5); talk(0.2, 2, 8);
+surprise(1.6); look(1.6, 25, -10);
+cower(2.0, 2.4); bubble(2.1, "help me 🥺", 510, 1040, 1.7, 60);
+// snowballs arc in from the snowman and splat on the finger
+const sb = [[3.0, 520], [3.5, 800], [4.0, 450], [4.5, 700], [5.0, 900], [5.5, 600], [6.0, 480], [6.5, 820], [7.0, 650], [7.5, 560]];
+sb.forEach(([t, x], i) => {
+  const b = actor("⚪", 920, 1020, 80);
+  tl.set(b, { opacity: 1 }, t - 0.6);
+  tl.fromTo(b, { x: 0, y: 0 }, { x: x - 920, y: -560, duration: 0.35, ease: "power2.out", immediateRender: false }, t - 0.6);
+  tl.to(b, { y: FY0 - 1020 - 40, duration: 0.25, ease: "power2.in" }, t - 0.25);
+  tl.to(b, { scaleX: 1.8, scaleY: 0.5, opacity: 0, duration: 0.25 }, t);
+  sfx(t, "splash", 1.4 + (i % 3) * 0.15); sfx(t - 0.6, "whoosh", 1.3);
+  burst(t, x, FY0 + 10, ["❄️", "⚪"], 4, 80);
+  tl.to(snowman, { x: -30, duration: 0.1, yoyo: true, repeat: 1 }, t - 0.6);
+  if (i < 3) flinch(t);
+});
+look(4.5, 0, -30); mood(4.5, "happy"); surprise(4.7);
+dance(5.1, 4); bubble(5.3, "Missed me! 😜", 560, 1020, 1.4, 64);
+// the finger freezes
+const st = 8.3;
+el(`<svg id="ice" class="abs hide" style="left:${FX0 + 20}px;top:${FY0}px" width="840" height="230" viewBox="0 0 840 230"><path d="M70 12 H840 V158 H70 A72 72 0 0 1 70 12Z" fill="#bfe6ff" opacity=".8"/><path d="M120 158 l14 40 l14 -40 M260 158 l12 55 l12 -55 M420 158 l14 34 l14 -34 M580 158 l12 48 l12 -48 M730 158 l14 38 l14 -38" fill="#d9f1ff" stroke="#fff" stroke-width="3"/><path d="M140 40 l60 0 M300 60 l90 0" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/></svg>`);
+const ice = "#ice";
+tl.fromTo(ice, { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: false }, st);
+sfx(st, "crack", 1.6); sfx(st + 0.2, "sparkle", 0.7);
+bigText(st + 0.1, "BRRR!", "#bfe6ff", 150, FY0 - 300, 1.3);
+tl.fromTo("#fwrap", { x: -4 }, { x: 4, duration: 0.05, yoyo: true, repeat: 40, ease: "none", immediateRender: false }, st + 0.3);
+surprise(st + 0.05); zoom(st, 1.15, SX, FY0 + 200, 0.4); zoom(9.6, 1, SX, FY0 + 200, 0.5);
+worry(10.0, 1.7); cry(10.0, 1.8); look(10.0, 20, -30);
+bubble(10.1, "It's so cold! 😢", 560, 1030, 1.7, 64);
+walk(11.9, 150, 0.6, true);
+leap(12.5, 140, -(1486 - (FY0 + 22)));
+mood(13.2, "happy"); look(13.2, -25, 10);
+// scarf and cocoa
+const scarf = art(SC, 520, FY0 + 10, 260);
+tl.fromTo(scarf, { opacity: 0, scaleX: 0, transformOrigin: "0 50%" }, { opacity: 1, scaleX: 1, duration: 0.5, ease: "back.out(2)", immediateRender: false }, 13.6);
+sfx(13.6, "whoosh"); sfx(14.0, "pop");
+tl.to(AL, { rotation: 40, svgOrigin: SH_L, duration: 0.2, yoyo: true, repeat: 3 }, 13.6);
+const cocoa = actor("☕", 880, FY0 - 100, 100);
+tl.fromTo(cocoa, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(3)", immediateRender: false }, 14.6); sfx(14.6, "ding");
+tl.to(ice, { opacity: 0, duration: 1.2 }, 15.0);
+const drops = actor("💧", 600, FY0 + 120, 50);
+tl.fromTo(drops, { opacity: 0, y: 0 }, { opacity: 1, y: 120, duration: 0.6, repeat: 2, immediateRender: false }, 15.2);
+sfx(15.4, "splash", 1.8); sfx(15.9, "splash", 1.9);
+const k = 16.4;
+lean(k, -22, 0.6);
+const kissE = actor("😘", SX + 250, FY0 - 400, 110);
+tl.fromTo(kissE, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(3)", immediateRender: false }, k); tl.to(kissE, { opacity: 0, duration: 0.25 }, k + 1.1);
+sfx(k + 0.2, "kiss"); burst(k + 0.3, SX, FY0, ["💖", "✨"], 7, 150);
+// snowman says sorry
+tl.to(snowman, { rotation: -15, duration: 0.3, yoyo: true, repeat: 1 }, 17.6);
+bubble(17.6, "Sorry! ⛄💙", 880, 830, 1.6, 62);
+look(17.6, 25, 15); wave(18.0, 2); talk(18.0, 2);
+const ty = 19.8;
+say(ty, "Thank you for<br>protecting me! 💖", 1.9, 90);
+hug(ty, 1.6); sfx(ty, "sparkle");
+burst(ty + 0.4, 780, FY0 - 80, ["💖", "💗"], 8, 200);
+endCard(21.8, "Protect Lumi again<br>tomorrow? 👆💖");
